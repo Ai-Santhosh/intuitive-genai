@@ -12,7 +12,7 @@ const PH={
 'golden-retriever':{n:'Golden retriever',x:.95,t:'a golden dog on frosty ground',a:[['Which dog is this?','It looks like a golden retriever, with a long cream and gold coat.'],['What is it wearing?','A dark collar around its neck.'],['Is it cold there?','It looks cold. The grass is covered with white frost.']]},
 'marina-beach':{n:'Marina Beach',x:.75,t:'a sandy beach by the blue sea under a blue sky',a:[['What is this place?','A long city beach seen from high up. It looks like Marina Beach in Chennai.'],['Is there parking?','Yes. Many cars and vans are parked along the road beside the sand.'],['Is the sea rough?','The sea is far away in this photo, so I cannot judge the waves.']]}};
 const KEYS=Object.keys(PH),url=k=>`assets/img/${k}.webp`,PS=[8,14,16,28,32,56],N=672;
-const jobs={};const load=k=>jobs[k]??=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete jobs[k];no(new Error('photo '+k))};i.src=url(k)});
+const jobs={};const load=k=>jobs[k]??=new Promise((ok,no)=>{let n=0;const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{if(++n<6)return setTimeout(()=>i.src=url(k)+'?r='+n,250*n);delete jobs[k];no(new Error('photo '+k))};i.src=url(k)});
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 /* shrink in halves, so thin lines are averaged and not skipped */
 const shrink=(s,sx,sy,sw,sh,w,h)=>{let c=cv(sw,sh);c.getContext('2d').drawImage(s,sx,sy,sw,sh,0,0,sw,sh);while(c.width>w*2&&c.height>h*2){const d=cv(c.width>>1,c.height>>1);d.getContext('2d').drawImage(c,0,0,d.width,d.height);c=d}const o=cv(w,h),x=o.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);return o};
