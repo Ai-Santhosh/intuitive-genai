@@ -9,11 +9,11 @@
 <link rel="icon" href="assets/logos/ig.svg">
 <script>/* a style file that did not arrive is asked for again */
 window.cssAgain=(l,n=+(l.dataset.n||0)+1)=>{if(n>5)return;const c=l.cloneNode();c.dataset.n=n;c.onerror=()=>cssAgain(c);setTimeout(()=>l.replaceWith(c),200*n)}</script>
-<link rel="stylesheet" href="css/fonts.css?v=3" onerror="cssAgain(this)">
-<link rel="stylesheet" href="css/base.css?v=3" onerror="cssAgain(this)">
-<link rel="stylesheet" href="css/device.css?v=3" onerror="cssAgain(this)">
-<link rel="stylesheet" href="css/kit.css?v=3" onerror="cssAgain(this)">
-<link rel="stylesheet" href="css/home.css?v=3" onerror="cssAgain(this)">
+<link rel="stylesheet" href="css/fonts.css?v=4" onerror="cssAgain(this)">
+<link rel="stylesheet" href="css/base.css?v=4" onerror="cssAgain(this)">
+<link rel="stylesheet" href="css/device.css?v=4" onerror="cssAgain(this)">
+<link rel="stylesheet" href="css/kit.css?v=4" onerror="cssAgain(this)">
+<link rel="stylesheet" href="css/home.css?v=4" onerror="cssAgain(this)">
 </head>
 <body>
 <a class="skip" href="#view">Skip to the lesson</a>
@@ -21,7 +21,7 @@ window.cssAgain=(l,n=+(l.dataset.n||0)+1)=>{if(n>5)return;const c=l.cloneNode();
 <main id="view" tabindex="-1"></main>
 <footer class="foot"><div class="wrap"><p>A teaching project. Not made by, connected to or endorsed by the apps and companies shown. Orders, people, messages and documents are made up. Every model answer says whether it was recorded from a real run, worked out in your browser, or written for the lesson.</p><p><a href="credits.html">Credits and licences</a></p></div></footer>
 <script>
-window.VER=3;
+window.VER=4;
 /* The files load one after another, and again if one does not arrive */
 const get=(src,n=1)=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();n<6?setTimeout(()=>get(src,n+1).then(ok,no),150*n):no()};document.head.append(s)});
 (async()=>{for(const f of 'js/icons js/course data/rec js/ui js/device js/home'.split(' '))await get(`${f}.js?v=${VER}`);B.start()})().catch(()=>document.getElementById('view').innerHTML='<div class="wrap" style="padding:60px 0;color:#fff"><h1>The page did not load fully</h1><p>Reload to try again.</p></div>');
