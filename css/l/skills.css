@@ -1,0 +1,30 @@
+/* the Claude desktop window: folders on the left, chat or one folder on the right */
+.v-skills .sk-app{flex:1;min-height:0;display:flex;background:#faf9f5;color:#141413}
+.v-skills .sk-l{flex:none;width:262px;padding:14px 10px;background:#f3f1ea;border-right:1px solid #e4e1d6;display:flex;flex-direction:column;gap:2px;min-height:0}
+.v-skills .sk-l p{display:flex;align-items:center;gap:9px;padding:0 8px 8px;font-size:17px}
+.v-skills .sk-new{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 10px;border-radius:8px;font-size:15px;font-weight:500;color:#a34a28}.v-skills .sk-new:hover{background:#e9e6db}
+.v-skills .sk-l h4{font-size:13.5px;font-weight:600;color:#6b6a64;padding:12px 10px 4px;letter-spacing:0}
+.v-skills .sk-fs{display:flex;flex-direction:column;gap:2px;overflow-y:auto;min-height:0}
+.v-skills .sk-fs button{display:flex;align-items:center;gap:9px;min-height:40px;flex:none;padding:0 10px;border-radius:8px;font-size:14.5px;width:100%}.v-skills .sk-fs button:hover{background:#e9e6db}
+.v-skills .sk-fs span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v-skills .sk-fs .ic{font-size:17px;color:#8a887f}
+.v-skills .sk-fs .sel{background:#e6e3d8}.v-skills .sk-fs .hot{background:#ece0fb;color:#4c1597;font-weight:600}.v-skills .sk-fs .hot .ic{color:#7a34d6;fill:#d9c2f7}.v-skills .sk-fs small{font-size:13px;font-weight:600;color:#7a34d6}
+.v-skills .sk-r{flex:1;min-width:0;display:flex}.v-skills .sk-chat{flex:1;min-width:0;display:flex}.v-skills .ch{min-width:0}
+.v-skills .sk-used{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:#6a2bbf;margin-bottom:6px}
+.v-skills .sk-inv{border:1px solid #dedcd1;border-radius:8px;background:#fff;color:#141413;padding:14px 16px;font:400 14.5px/1.5 Inter,sans-serif;margin-top:8px}
+.v-skills .sk-inv p{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:8px}.v-skills .sk-inv table{width:100%;border-collapse:collapse}.v-skills .sk-inv td{padding:5px 0;border-top:1px solid #eceae2;text-align:right;font-variant-numeric:tabular-nums}.v-skills .sk-inv td:first-child{text-align:left}.v-skills .sk-inv .t td{font-weight:700;border-top:2px solid #141413;font-size:16px}
+.v-skills .sk-ed{flex:1;min-width:0;display:flex;flex-direction:column;background:#fff}
+.v-skills .sk-eh{display:flex;align-items:center;gap:14px;height:52px;flex:none;padding:0 16px;border-bottom:1px solid #eceae2;font-size:16px}.v-skills .sk-eh button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:8px;font-size:14.5px;font-weight:600;color:#a34a28}.v-skills .sk-eh button:hover{background:#f3f1ea}
+.v-skills .sk-tb{display:flex;gap:4px;flex:none;flex-wrap:wrap;padding:8px 12px;background:#faf9f5;border-bottom:1px solid #eceae2}.v-skills .sk-tb button{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:7px;font-size:13.5px;color:#56554f}.v-skills .sk-tb [aria-pressed=true]{background:#fff;color:#141413;font-weight:600;box-shadow:0 0 0 1px #dedcd1}
+.v-skills .sk-ed :is(textarea,pre){flex:1;border:0;resize:none;margin:0;padding:16px 20px;font:500 14px/1.65 var(--code);color:#1d1d1b;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;outline-offset:-3px}
+.v-skills .sk-ef{flex:none;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 16px;font-size:13.5px;color:#56554f;background:#faf9f5;border-top:1px solid #eceae2}.v-skills .sk-ef button{flex:none;min-height:34px;padding:0 12px;border-radius:7px;box-shadow:inset 0 0 0 1px #cfccc0;font-weight:600;font-size:13.5px;color:#141413}.v-skills .sk-bad{color:#b3121d}
+.v-skills .sk-y,.v-skills .sk-n{display:inline-flex;align-items:center;gap:5px;font-weight:700}.v-skills .sk-y{color:#0b7a3b}.v-skills .sk-n{color:var(--bad)}
+.v-skills #skb .br{grid-template-columns:172px minmax(0,1fr) 66px;font-size:15px}.v-skills #skb .bw{overflow-wrap:normal}
+.v-skills .sk-form .ops{margin-top:14px}.v-skills .sk-it{display:grid;gap:12px;margin-bottom:12px}.v-skills .sk-it .fs{margin-top:0}
+.v-skills .sk-diff td,.v-skills .sk-wrap td{white-space:normal;text-align:left;vertical-align:top}.v-skills .sk-diff th,.v-skills .sk-wrap th{text-align:left}
+.v-skills .sk-diff table{min-width:820px}.v-skills .sk-diff td{padding:12px 24px 12px 0;color:var(--soft)}.v-skills .sk-diff th{padding-left:0}.v-skills .sk-diff td:first-child{font-weight:700;color:var(--ink);white-space:nowrap}
+.v-skills .sk-wrap{min-width:480px}.v-skills .sk-wrap td{overflow-wrap:break-word}
+.v-skills .split .code{margin-top:18px}
+@media(max-width:620px){.v-skills .laptop .scn{height:min(760px,calc(100svh - 170px))!important}.v-skills .sk-app{flex-direction:column}.v-skills .sk-l{width:auto;padding:8px 10px;border-right:0;border-bottom:1px solid #e4e1d6;display:block}.v-skills .sk-l p,.v-skills .sk-l h4,.v-skills .sk-new{display:none}.v-skills .sk-fs{flex-direction:row;overflow-x:auto;scrollbar-width:none}.v-skills .sk-fs button{width:auto}.v-skills .sk-r{min-height:0}.v-skills #skb .br{grid-template-columns:150px minmax(0,1fr) 62px;font-size:14px}.v-skills .sk-ed .scr{overflow-y:auto!important}}
+/* wide tables scroll inside their own box */
+.v-skills .tw{overflow-x:auto;min-width:0;scrollbar-width:thin}
+@media(min-width:621px){.v-skills .ch-p{flex-wrap:wrap}.v-skills .ch-p button{min-height:36px;padding:5px 13px}}

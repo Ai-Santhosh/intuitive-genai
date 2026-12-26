@@ -1,0 +1,28 @@
+.v-agent .ag-ord{flex:none;display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid #ececec;background:#fff8f1}
+.v-agent .ag-ord img{width:46px;height:46px;border-radius:10px;object-fit:cover}
+.v-agent .ag-ord div{flex:1;min-width:0;line-height:1.3}.v-agent .ag-ord b{font-size:15px;font-weight:600}.v-agent .ag-ord small{display:block;font-size:13px;color:#5d5d5d}
+.v-agent .ag-ord span{font-size:13px;font-weight:600;color:#1b6e3c;white-space:nowrap}.v-agent .ag-ord .late{color:#a63a00}
+.v-agent .ag-card{display:flex;align-items:center;gap:8px;margin-top:10px;padding:11px 14px;border-radius:12px;background:#eaf6ee;color:#14532d;font-weight:600;font-size:15px}
+.v-agent .ag-card .ic{font-size:19px}
+.v-agent .m-sys{justify-self:start;padding-left:2px}
+.v-agent .ag-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:end}.v-agent .ag-top .sel{height:44px;width:100%}.v-agent .ag-top .f+.f{margin:0}
+.v-agent .ag-loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 26px}
+.v-agent .ag-n{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:6px;background:var(--pale);font-size:16px;transition:background .15s}
+.v-agent .ag-n .ic{font-size:18px;color:var(--mute)}
+.v-agent .ag-n:not(:nth-child(4))::after{content:"";position:absolute;left:calc(100% + 7px);top:50%;width:8px;height:8px;margin-top:-5px;border:solid #7c8794;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.v-agent .ag-n.now{background:var(--a);color:#fff}.v-agent .ag-n.now .ic{color:#fff}
+.v-agent .ag-n.met{background:#0b7a3b;color:#fff}.v-agent .ag-n.met .ic{color:#fff}
+.v-agent .ag-back{grid-column:2/5;height:28px;margin:0 calc((100% - 52px)/6);border:solid #7c8794;border-width:0 2px 2px;border-radius:0 0 8px 8px;position:relative;text-align:center}
+.v-agent .ag-back::before{content:"";position:absolute;left:-6px;top:3px;width:8px;height:8px;border:solid #7c8794;border-width:2px 0 0 2px;transform:rotate(45deg)}
+.v-agent .ag-back span{position:relative;top:15px;display:inline-block;padding:0 10px;background:#fff;font-size:15px;font-weight:600;color:var(--soft);line-height:1.5}
+.v-agent #aglog{height:300px}.v-agent #aglog code,.v-agent .ag-p code{font:600 14px/1.5 var(--code)}
+.v-agent .ag-0{color:var(--mute)}
+.v-agent .ag-two{display:flex;flex-wrap:wrap;gap:14px 24px}.v-agent .ag-two small{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-bottom:4px}
+.v-agent .ag-sw{display:flex;flex-wrap:wrap;gap:8px 26px}.v-agent .ag-l{grid-template-columns:1fr 1fr}.v-agent .ag-m{display:grid;gap:12px}
+.v-agent input.num:disabled{opacity:.45}
+.v-agent .ag-ev{display:grid;gap:2px;margin:-8px 0}.v-agent .ag-ev button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:12px 8px;border-top:1px solid var(--line);font-size:16px}.v-agent .ag-ev button:first-child{border-top:0}.v-agent .ag-ev button:hover{background:var(--pale)}
+.v-agent .ag-r{font-weight:600;color:var(--a)}.v-agent .ag-p{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}.v-agent .ag-p code{background:#eef1f4;border-radius:4px;padding:2px 8px}.v-agent .ag-p code.x{background:#fdeaea;color:var(--bad)}
+.v-agent #aglv,.v-agent #agev{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.v-agent .ag-who{font-size:16.5px}.v-agent .ag-pre{font:500 14px/1.6 var(--code);background:var(--ink);color:#eef1f5;border-radius:4px;padding:14px 16px;overflow-x:auto}
+.v-agent .ag-ok{display:grid}.v-agent .ag-ok li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:16px}.v-agent .ag-ok li:first-child{border-top:0}.v-agent .ag-ok .ic{color:#0b7a3b;font-size:18px}.v-agent .ag-ok .no .ic{color:var(--bad)}.v-agent .ag-ok b{font-weight:600}
+@media(max-width:620px){.v-agent .ag-top{grid-template-columns:1fr 1fr}.v-agent .ag-top .f{grid-column:1/-1}.v-agent .ag-loop{gap:0 14px}.v-agent .ag-n{flex-direction:column;gap:2px;padding:7px 0;font-size:15px}.v-agent .ag-n:not(:nth-child(4))::after{left:calc(100% + 2px);width:6px;height:6px}.v-agent .ag-back{margin:0 calc((100% - 28px)/6)}.v-agent .ag-back span{font-size:14px;padding:0 5px;line-height:1.25;top:12px}.v-agent .ag-back{height:30px;margin-bottom:14px}.v-agent .ag-ok li{grid-template-columns:20px minmax(0,1fr)}.v-agent .ag-ok b{grid-column:2}.v-agent .ag-ev button{grid-template-columns:minmax(0,1fr)}}

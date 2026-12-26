@@ -1,0 +1,115 @@
+/* When not to use agents: one job done four ways in a support desk. 1,000 jobs are really simulated, with numbers the student can change. */
+(function(){
+const{$,$$,ic,esc,v,steps,code,ops,press,src,bars,table,wait,fmt,inr,num,field,rnd,some}=B;
+const WAY={code:['Plain code','Code'],flow:['Workflow with one model call','Workflow'],one:['One agent','One agent'],five:['Five agents','Five agents']},KS=Object.keys(WAY);
+/* s steps that can go wrong, p chance that one step is right, t tokens in a step, q seconds in a step. Starting guesses for teaching. loss is what one wrong job costs */
+const JOBS={
+refund:{n:'Refund a late order',i:'indian-rupee',loss:60,say:'The rule is fixed: more than 15 minutes late gives 20% back. Every step can be written down.',w:{code:[3,.999,0,.01],flow:[1,.98,450,1.2],one:[6,.97,1800,2],five:[14,.97,2200,2]},
+ rows:[['Masala dosa, 32 minutes late, bill ₹420','Refund ₹84','Refund ₹420'],['Veg biryani, 9 minutes late, bill ₹310','No refund','Refund ₹62'],['Parotta set, 41 minutes late, bill ₹260','Refund ₹52','No refund'],['Idli and vada, on time, bill ₹150','No refund','Refund ₹30'],['Family thali, 27 minutes late, bill ₹980','Refund ₹196','Refund ₹98'],['Lemon rice, 16 minutes late, bill ₹120','Refund ₹24','No refund']]},
+sort:{n:'Sort 1,000 messages',i:'message-circle',loss:15,say:'Each message gets one of five labels: late, cold, missing, payment, other. People write the same thing in many ways, so a word list misses some.',w:{code:[1,.78,0,.001],flow:[1,.96,220,.8],one:[3,.97,900,1.5],five:[8,.97,1000,1.5]},
+ rows:[['"Rider went to wrong street, still waiting"','late','other'],['"Sambar was like ice water"','cold','other'],['"Where is my second dosa?"','missing','late'],['"Paid two times on UPI"','payment','other'],['"Food came super late but tasty"','late','cold'],['"Can I get a bill copy?"','other','payment']]},
+trip:{n:'Plan a food trip',i:'map-pin',loss:120,say:'Every customer wants something different, and the plan changes when a place is closed. Nobody can write all the steps down first.',w:{code:[1,.3,0,.05],flow:[1,.62,2500,6],one:[8,.97,3500,3],five:[12,.985,2600,2]},
+ rows:[['Madurai, one evening, ₹600, no meat','4 stops, ₹540','4 stops, ₹910'],['Chennai, Sunday breakfast, with a child','3 stops near Mylapore','A bar at 9 am'],['Coimbatore, 2 days, family of 5','9 stops, ₹4,800','Same place twice'],['Trichy, late night, only parotta','3 stops open after 11','2 stops are closed'],['Salem, mango season, ₹300','5 stops, ₹280','No mango stop'],['Ooty, rainy day, hot food','4 stops, all indoors','A hill picnic']]},
+report:{n:'Monthly sales report',i:'chart-line',loss:900,say:'The sums are the same each month, so code does them. A model is useful only for the short paragraph on top.',w:{code:[5,.999,0,.2],flow:[1,.985,2500,5],one:[10,.97,4000,3],five:[18,.97,4200,2.5]},
+ rows:[['Chennai, December','₹48.2 lakh, up 6%','₹84.2 lakh, up 6%'],['Madurai, December','₹12.6 lakh, down 2%','₹12.6 lakh, up 2%'],['Kochi, December','₹21.9 lakh, up 11%','November total used'],['Salem, December','₹7.4 lakh, no change','One week missing'],['Trichy, December','₹9.1 lakh, up 4%','₹9.1 crore'],['Vellore, December','₹5.8 lakh, up 9%','Refunds counted as sales']]},
+bug:{n:'Fix a bug in the app',i:'code',loss:300,say:'The cause is different every time, so the next step depends on what the last one showed. The tests say at once if the fix works.',w:{code:[1,.02,0,1],flow:[1,.42,6000,12],one:[12,.96,8000,6],five:[30,.965,7000,5]},
+ rows:[['Coupon works after its last day','Compare with end of day','Removed the coupon page'],['Map pin jumps on a slow phone','Wait for the last location','Pin hidden'],['Total is ₹0.01 off','Round once, at the end','Rounds two times'],['Tamil names show as boxes','Load the Tamil font','Names removed'],['Back button closes the app','Go to the last page','Goes to the first page'],['Two orders on a double tap','Lock the button for a moment','Order button removed']]}};
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* 1,000 jobs, step by step. Gives the step where each one broke, or 0 */
+const sim=(w,ck,seed)=>{const r=rng(seed),out=new Uint8Array(1000);for(let j=0;j<1000;j++)for(let k=1;k<=w.s;k++)if(r()>=w.p&&!(ck.on&&r()<ck.c)){out[j]=k;break}return out};
+const one=(w,ck)=>ck.on?1-(1-w.p)*(1-ck.c):w.p;
+const calc=(w,ck,pr,loss)=>{const q=one(w,ck),ok=q**w.s,tok=w.t?w.t+(ck.on?ck.t:0):0,rs=1000*w.s*tok*pr/1e6;return{q,ok,tok,rs,sec:w.s*(w.q+(ck.on&&w.t?.4:0)),all:rs+1000*(1-ok)*loss}};
+const dur=s=>s<.1?'under 0.1 s':s<90?fmt(s,1)+' s':fmt(s/60,1)+' min',P1=x=>fmt(x*100,1)+'%';
+
+/* ---- the rule for choosing ---- */
+const RUNG=[['code','Plain code','Same input, same answer. Almost free.'],['call','One model call','One prompt in, one answer out.'],['flow','Workflow','Your code decides the steps. A model fills a few of them.'],['one','One agent','The model decides the next step, in a loop.'],['many','Many agents','Several loops that talk to each other.']];
+const RULE=[['if write == "all":','return "plain code"','code'],['if write == "all but one" and path == "never":','return "one model call"','call'],['if write == "all but one":','return "workflow"','flow'],['if check == "hard" and wrong == "big":','return "workflow, a person decides"','flow'],['if split == "yes":','return "many agents"','many'],['','return "one agent"','one']];
+const rule=q=>q.write==='all'?0:q.write==='all but one'&&q.path==='never'?1:q.write==='all but one'?2:q.check==='hard'&&q.wrong==='big'?3:q.split==='yes'?4:5;
+const ASKS=[['write','Can you write the steps down?',['all','all but one','no']],['check','Is it cheap to check?',['easy','hard']],['wrong','What happens when it is wrong?',['small','big']],['path','How often does the path change?',['never','sometimes','often']],['split','Does it split into parts that do not need each other?',['yes','no']]];
+const CASES=[['Add 18% GST to a restaurant bill',{write:'all',check:'easy',wrong:'big',path:'never',split:'no'}],['Put each customer message under one of five labels',{write:'all but one',check:'easy',wrong:'small',path:'never',split:'no'}],['Answer a complaint: read it, look up the order, refund by the rule, write a reply',{write:'all but one',check:'easy',wrong:'big',path:'sometimes',split:'no'}],['Find out why a test fails in a big project, and fix it',{write:'no',check:'easy',wrong:'small',path:'often',split:'no'}],['Read the websites of 60 suppliers and compare their prices',{write:'no',check:'easy',wrong:'small',path:'often',split:'yes'}],['Send a new password link to a customer',{write:'all',check:'easy',wrong:'big',path:'never',split:'no'}],['Say yes or no to a home loan of ₹40 lakh',{write:'no',check:'hard',wrong:'big',path:'sometimes',split:'no'}],['Plan a day out when places close, rain comes and the budget changes',{write:'no',check:'easy',wrong:'small',path:'often',split:'no'}]];
+const WHY=['Every step can be written down, so write it down. No model is needed, and it never has a bad day.','Only one part needs a model, and the path never changes. One prompt is enough.','The steps are known, with a few branches. Keep the branches in code and use a model only where words must be read or written.','The path is open, but a mistake is big and hard to spot. A model may prepare the file. A person decides.','The path is open and the parts do not need each other, so several agents can work side by side.','The next step depends on what the last one showed, and it is easy to see if the result is right. This is a job for an agent.'];
+
+const PY=`from google import genai
+client = genai.Client()
+RATE = {"late": 0.2, "cold": 0.5, "missing": 1.0}
+
+def refund(order, message):
+    r = client.models.generate_content(   # the model call
+        model="gemini-flash-latest",
+        contents="One word: late, cold, missing or other.\\n" + message)
+    why = r.text.strip().lower()
+    if why not in RATE:              # check it in code
+        return "send to a person"
+    if why == "late" and order["late_by"] <= 15:
+        return "no refund"
+    return f"refund {order['bill'] * RATE[why]:.0f} rupees"
+
+order = {"late_by": 32, "bill": 420}
+print(refund(order, "Dosa came after one hour!"))`;
+
+const html=()=>B.lesson('when',{h:'When not to use agents',wide:1,say:'The same job can be done by plain code, one model call, one agent or five. Pick a job and a way. The app then runs 1,000 of them and counts what went wrong.',
+ dev:B.laptop(`<div class="wn-app"><div class="wn-l"><p>${B.app('swiggy',28)}<b>Support desk</b></p>${Object.entries(JOBS).map(([k,j])=>`<button data-job="${k}">${ic(j.i)}<span>${j.n}</span></button>`).join('')}</div><div class="wn-m scr"><div class="wn-h"><h3 id="wnj"></h3><button class="wn-go">${ic('play')}Run 1,000 jobs</button></div><div class="wn-w" role="group" aria-label="Way of doing the job">${KS.map(k=>`<button data-way="${k}">${WAY[k][1]}</button>`).join('')}</div><div class="wn-k"></div><canvas id="wnc" width="1300" height="520" role="img"></canvas><p class="wn-lg"><span><i></i>Right</span><span><i class="no"></i>Went wrong</span></p><div id="wnr"></div></div></div>`,{app:'swiggy',title:'Support desk',url:'support-desk.example/jobs'}),
+ work:`<p id="wns" role="status"></p><h3 id="wnn"></h3><div class="fs wn-fs">${field('Steps','','a','data-w="s"')}${field('A step is right, %','','b','data-w="p"')}${field('Tokens in a step','','','data-w="t"')}${field('Seconds in a step','','','data-w="q"')}${field('₹ for 10 lakh tokens',100,'','data-g="price"')}${field('One wrong job costs, ₹','','','data-g="loss"')}</div>
+ <label class="sw"><input type="checkbox" id="wnck">Check after every step</label><div class="fs wn-ck" hidden>${field('Mistakes the check catches, %',80,'a','data-g="c"')}${field('Tokens in one check',150,'b','data-g="ct"')}</div>
+ <div id="wnst"></div>${src('live','The simulation and the sums run now in your browser. The starting numbers are guesses for teaching. Put in your own.')}
+ <h3>Where the wrong ones broke</h3><div id="wnb"></div><h3>All four ways, for this job</h3><div id="wnt"></div>
+ <div class="rng"><label>Jobs that must be right<b id="wngl"></b></label><input type="range" id="wng" min="50" max="99.5" step="0.5" value="95"></div><p id="wngs"></p>${code(PY,'The workflow way in Python')}`,
+ f:[['What it is','A way to choose. An agent decides its own steps, and that freedom costs money, time and mistakes.'],['How it works','If each step is right with chance p, then n steps in a row are all right with chance p × p × ..., n times. Long chains break.'],['Where it is used','Before any AI project. Many good products are plain code with one or two model calls inside.']]})
++B.split('Why long chains break, and what a check does','Each step looks safe by itself. Join many of them and the risk adds up. A check after each step catches some mistakes before they travel.',
+ `<div class="wn-rs"><div class="rng"><label>A step is right<b data-l="p"></b></label><input type="range" data-r="p" min="80" max="99.5" step="0.5" value="95"></div><div class="rng"><label>Steps<b data-l="n"></b></label><input type="range" data-r="n" min="1" max="30" value="10"></div><div class="rng"><label>Mistakes the check catches<b data-l="c"></b></label><input type="range" data-r="c" min="0" max="100" step="5" value="80"></div></div>`,`<div id="wng1"></div><div id="wng2"></div><div id="wng3"></div>`)
++B.split('Which way for which job?','Guess first. Then the rule below answers, using the same few questions each time. Change an answer and see how the choice moves.',
+ `<p class="wn-q" id="wnq"></p><div class="wn-gs" role="group" aria-label="Your guess">${RUNG.map(([k,n])=>`<button data-guess="${k}">${n}</button>`).join('')}</div><p class="say" id="wnqs" role="status"></p><div class="ops"><button data-nx="1">Next job</button></div>`,
+ `<h3>Start at the bottom, climb only if you must</h3><ol class="wn-lad" id="wnl"></ol><div id="wna"></div><div class="wn-rule" id="wnru"></div>`)
++B.uses('Keep in mind',[['Start at the lowest rung that works','Try plain code, then one prompt, then a workflow. Move up only when you can show that the lower one fails.'],['Fewer steps beat a smarter model','Going from 20 steps to 5 often helps more than changing the model. Join steps, or let code do them.'],['Checks must be cheap and honest','A test, a sum or a rule in code is the best check. A model that checks its own work can repeat its own mistake.']])
++B.quizBox('Work them out with a calculator. The numbers change every time.');
+
+function run(el){
+ const st=structuredClone(Object.fromEntries(Object.entries(JOBS).map(([k,j])=>[k,{loss:j.loss,w:Object.fromEntries(KS.map(w=>[w,(([s,p,t,q])=>({s,p,t,q}))(j.w[w])]))}])));
+ let job='refund',way='one',seed=7,price=100,no=0,out;const ck={on:false,c:.8,t:150};const cv=$('#wnc',el).getContext('2d');
+ const W=()=>st[job].w[way];
+ /* the first 1,000 jobs as dots. n is how many are finished */
+ const grid=n=>{cv.clearRect(0,0,1300,520);for(let j=0;j<1000;j++){const x=(j%50)*26+13,y=Math.floor(j/50)*26+13;if(j>=n){cv.fillStyle='#dfe3e8';cv.beginPath();cv.arc(x,y,5,0,7);cv.fill()}else if(out[j]){cv.fillStyle='#c8102e';cv.fillRect(x-9.5,y-9.5,19,19)}else{cv.fillStyle='#58b98a';cv.beginPath();cv.arc(x,y,7.5,0,7);cv.fill()}}
+  const bad=out.slice(0,n).filter(Boolean).length;$('#wnc',el).setAttribute('aria-label',`${n} jobs, ${bad} went wrong`);const r=calc(W(),ck,price,st[job].loss);
+  $('.wn-k',el).innerHTML=[['Right',fmt(n-bad)],['Went wrong',fmt(bad),'no'],['Model cost',inr(r.rs*n/1000)],['Time for one',dur(r.sec)]].map(([a,b,c])=>`<div class="${c||''}"><small>${a}</small><b>${b}</b></div>`).join('')};
+ const rows=()=>{$('#wnr',el).innerHTML=`<table class="wn-tb"><thead><tr><th>First jobs</th><th>Result</th></tr></thead><tbody>${JOBS[job].rows.map(([a,g,b],i)=>`<tr><td>${esc(a)}</td><td class="${out[i]?'no':''}">${out[i]?`${ic('x')}<span>${b}<small>broke at step ${out[i]}</small></span>`:`${ic('check')}<span>${g}</span>`}</td></tr>`).join('')}</tbody></table>`};
+ const panel=()=>{const w=W(),r=calc(w,ck,price,st[job].loss),bad=out.filter(Boolean).length,q=r.q,f=fmt(q,4);
+  $('#wns',el).textContent=JOBS[job].say;$('#wnn',el).textContent=`${WAY[way][0]}: change the numbers`;$('#wnj',el).textContent=JOBS[job].n;
+  $('#wnst',el).innerHTML=steps([ck.on&&['One step, with a check',`1 − (1 − ${v(w.p,'b',4)}) × (1 − ${v(ck.c,'a',2)}) = ${v(q,'',4)}`,'A step fails only if it is wrong and the check also misses it.'],['All the steps are right',w.s===1?`There is only one step, so ${v(P1(r.ok),'r')}`:`${w.s<=4?Array(w.s).fill(f).join(' × '):`${f} × ${f} × ... , ${w.s} times`} = ${f}<sup>${w.s}</sup> = ${v(P1(r.ok),'r')}`],['Out of 1,000 jobs',`We expect ${v(1000*(1-r.ok),'',0)} wrong. This run had ${v(bad,'r')}.`,'Press Run again. The count moves a little each time, like tossing a coin.'],['Cost for 1,000 jobs',w.t?`1,000 × ${v(w.s,'a')} × ${v(r.tok)} tokens × ₹${fmt(price,2)} ÷ 10,00,000 = ${v(inr(r.rs,2),'r')}`:'No tokens, so the model cost is ₹0.'],['Add the cost of mistakes',`${inr(r.rs,2)} + ${v(1000*(1-r.ok),'',0)} × ₹${fmt(st[job].loss,2)} = ${v(inr(r.all),'r')}`],['Time for one job',`${v(w.s,'a')} × ${v(w.q+(ck.on&&w.t?.4:0),'',3)} seconds = ${v(dur(r.sec),'r')}`,ck.on&&w.t?'Each check adds 0.4 seconds.':'']]);
+  const n=Math.min(w.s,8),c=Array(n).fill(0);out.forEach(k=>k&&c[Math.min(k,n)-1]++);$('#wnb',el).innerHTML=bars(c.map((x,i)=>[`Step ${i+1}${i===n-1&&w.s>n?` to ${w.s}`:''}`,x/1000,fmt(x)]),{c:'b',max:Math.max(.02,...c.map(x=>x/1000))});
+  const all=KS.map(k=>[k,calc(st[job].w[k],ck,price,st[job].loss)]),lo=Math.min(...all.map(x=>x[1].all)),g=+$('#wng',el).value/100,hit=all.find(x=>x[1].ok>=g);
+  $('#wnt',el).innerHTML=table(['Way','Right','Time','Model','With mistakes'],all.map(([k,r])=>[k===way?`<b>${WAY[k][1]}</b>`:WAY[k][1],P1(r.ok),dur(r.sec),inr(r.rs),r.all===lo?v(inr(r.all),'r'):inr(r.all)]))+`<p class="note">Money is for 1,000 jobs. Time is for one job. The black amount is the lowest when mistakes are counted.</p>`;
+  $('#wngl',el).textContent=fmt(g*100,1)+'%';$('#wngs',el).innerHTML=hit?`The lowest way that reaches it is <b>${WAY[hit[0]][0].toLowerCase()}</b>, with ${v(P1(hit[1].ok),'r')} right. Stop there.`:`No way reaches ${fmt(g*100,1)}%. ${ck.on?'Cut the steps, or let a person look at each one.':'Turn on the check after every step, or cut the steps.'}`};
+ const fill=()=>{const w=W();for(const[k,x]of[['s',w.s],['p',+(w.p*100).toFixed(2)],['t',w.t],['q',w.q]]){const i=$(`[data-w=${k}]`,el);i.value=x;i.removeAttribute('aria-invalid')}const l=$('[data-g=loss]',el);l.value=st[job].loss;l.removeAttribute('aria-invalid');press(el,'job',job);press(el,'way',way)};
+ const quick=()=>{no++;out=sim(W(),ck,seed);grid(1000);rows();panel()};
+ async function go(){const me=++no;seed=rnd(1,1e6);out=sim(W(),ck,seed);if(B.quiet()){quick();return}for(let n=0;n<=1000;n+=40){grid(n);await wait(36);if(me!==no)return}rows();panel()}
+ /* ---- the chart ---- */
+ const R=k=>+$(`[data-r=${k}]`,el).value;
+ const chart=()=>{const p=R('p')/100,n=R('n'),c=R('c')/100,q=1-(1-p)*(1-c),X=k=>52+(k-1)/29*492,Y=y=>16+(1-y)*230,path=a=>Array.from({length:30},(_,i)=>`${i?'L':'M'}${X(i+1).toFixed(1)} ${Y(a**(i+1)).toFixed(1)}`).join('');
+  $('[data-l=p]',el).textContent=fmt(p*100,1)+'%';$('[data-l=n]',el).textContent=n;$('[data-l=c]',el).textContent=fmt(c*100,0)+'%';
+  $('#wng1',el).innerHTML=`<p class="wn-key"><span><i class="kb"></i>No check: ${v(P1(p**n),'b')}</span><span><i class="ka"></i>With a check: ${v(P1(q**n),'a')}</span></p><svg class="wn-ct" viewBox="0 0 560 290" role="img" aria-label="Jobs that are right after ${n} steps: ${P1(p**n)} with no check, ${P1(q**n)} with a check">${[0,.25,.5,.75,1].map(y=>`<path class="g" d="M52 ${Y(y)}H544"/><text x="44" y="${Y(y)+5}" text-anchor="end">${y*100}%</text>`).join('')}${[1,10,20,30].map(k=>`<text x="${X(k)}" y="270" text-anchor="middle">${k}</text>`).join('')}<path class="now" d="M${X(n)} 16V246"/><path class="lb" d="${path(p)}"/><path class="la" d="${path(q)}"/><circle class="cb" cx="${X(n)}" cy="${Y(p**n)}" r="7"/><circle class="ca" cx="${X(n)}" cy="${Y(q**n)}" r="7"/></svg><p class="wn-ax">Steps in a row</p>`;
+  $('#wng2',el).innerHTML=steps([['Without a check',`${fmt(p,3)}<sup>${n}</sup> = ${v(P1(p**n),'b')}`,`After ${half(p)} steps, more than half of the jobs are wrong.`],['One step with a check',`1 − (1 − ${fmt(p,3)}) × (1 − ${fmt(c,2)}) = ${v(q,'',4)}`],['With a check',`${fmt(q,4)}<sup>${n}</sup> = ${v(P1(q**n),'a')}`],['What the check gives you',`${v(fmt((q**n-p**n)*100,1),'r')} more right jobs in every 100`]]);
+  $('#wng3',el).innerHTML=code(`p, n, c = ${+p.toFixed(3)}, ${n}, ${+c.toFixed(2)}\nprint(round(p ** n, 4))                # ${+(p**n).toFixed(4)}\nstep = 1 - (1 - p) * (1 - c)\nprint(round(step ** n, 4))             # ${+(q**n).toFixed(4)}`)};
+ const half=p=>{let k=1;while(p**k>=.5&&k<999)k++;return k};
+ /* ---- the rule ---- */
+ let ci=0,guess='',ans={...CASES[0][1]};const seen={};
+ const caseUI=()=>{$('#wnq',el).textContent=CASES[ci][0];$$('[data-guess]',el).forEach(b=>{b.setAttribute('aria-pressed',b.dataset.guess===guess)});const k=rule(ans),r=RULE[k][2],own=JSON.stringify(ans)!==JSON.stringify(CASES[ci][1]);
+  const tot=Object.values(seen),ok=tot.filter(Boolean).length;$('#wnqs',el).innerHTML=!guess?'What would you use?':`${own?'':guess===r?'<b>Same as the rule.</b> ':'<b>The rule says something else.</b> '}You matched ${ok} of ${tot.length} ${tot.length>1?'jobs':'job'} so far.`;
+  $('#wnl',el).innerHTML=[...RUNG].reverse().map(([id,n,t],i)=>`<li class="${guess&&id===r?'hit':''}" style="--i:${4-i}"><b>${n}</b><span>${t}</span>${guess===id?`<em>${id===r?'your guess, and the rule':'your guess'}</em>`:guess&&id===r?'<em>the rule</em>':''}</li>`).join('');
+  $('#wna',el).innerHTML=guess?`<p class="wn-why">${own?'With your changed answers: ':''}${WHY[k]}</p><div class="wn-as">${ASKS.map(([q,t,o])=>`<label class="f"><small>${t}</small><select class="sel" data-ask="${q}">${o.map(x=>`<option ${ans[q]===x?'selected':''}>${x}</option>`).join('')}</select></label>`).join('')}</div>`:'<p class="note">Choose one of the five ways on the left. Then the rule shows its answer here.</p>';
+  $('#wnru',el).hidden=!guess;$('#wnru',el).innerHTML=`<pre tabindex="0"><span>def best_way(write, check, wrong, path, split):</span>${RULE.map(([a,b],i)=>`<span class="${i===k?'hit':i<k?'':'dim'}">${a?`    ${esc(a)}\n        ${esc(b)}`:`    ${esc(b)}`}</span>`).join('')}</pre>`};
+
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.job){job=D.job;fill();go()}if(D.way){way=D.way;fill();go()}if(b.classList.contains('wn-go'))go();
+  if(D.guess){guess=D.guess;ans={...CASES[ci][1]};if(!(ci in seen))seen[ci]=guess===RULE[rule(ans)][2];caseUI()}if(D.nx){ci=(ci+1)%CASES.length;guess='';ans={...CASES[ci][1]};caseUI()}});
+ el.addEventListener('change',e=>{const x=e.target;if(x.dataset.ask){ans[x.dataset.ask]=x.value;caseUI();$(`[data-ask=${x.dataset.ask}]`,el).focus({preventScroll:true})}if(x.id==='wnck'){ck.on=x.checked;$('.wn-ck',el).hidden=!ck.on;quick()}});
+ const LIM={s:[1,60],p:[0,100],t:[0,1e6],q:[0,3600],price:[0,1e5],loss:[0,1e6],c:[0,100],ct:[0,1e6]};
+ el.addEventListener('input',e=>{const x=e.target,D=x.dataset,k=D.w||D.g;if(D.r)chart();if(x.id==='wng')panel();if(!k)return;let n=num(x);if(n===null)return;if(n<LIM[k][0]||n>LIM[k][1]){x.setAttribute('aria-invalid','true');return}
+  if(D.w)W()[k]=k==='p'?n/100:k==='s'?Math.round(n):n;else if(k==='price')price=n;else if(k==='loss')st[job].loss=n;else if(k==='c')ck.c=n/100;else ck.t=n;quick()});
+ fill();quick();chart();caseUI();
+ let turn=0;B.quiz(el,()=>{const k=turn++%3,p=some([.9,.95,.96,.98,.99]),n=rnd(3,12);
+  if(k===0){const a=p**n*100;return{ask:`An agent takes ${n} steps. Each step is right with chance ${fmt(p*100)}%. How many jobs in 100 are right from start to end?`,ans:a,d:1,how:steps([['Multiply the chance by itself, once for each step',`${p}<sup>${n}</sup> = ${v(p**n,'',4)}`],['As a number out of 100',v(a,'r',1)]])}}
+  if(k===1){const c=some([.5,.6,.8,.9]),a=(1-(1-p)*(1-c))*100;return{ask:`A step is right with chance ${fmt(p*100)}%. A check catches ${fmt(c*100)}% of the mistakes. With the check, what is the chance that the step is right, in %?`,ans:a,d:1,how:steps([['Chance that it is wrong',`1 − ${p} = ${v(1-p,'b',2)}`],['The check also misses it',`${v(1-p,'b',2)} × (1 − ${c}) = ${v((1-p)*(1-c),'',4)}`],['Everything else is right',`${v(a,'r',1)}%`]])}}
+  const s=rnd(2,9),t=rnd(3,20)*100,m=some([50,80,100,200]),a=1000*s*t*m/1e6;return{ask:`A job takes ${s} steps of ${fmt(t)} tokens each. 10 lakh tokens cost ₹${m}. What do 1,000 jobs cost, in ₹?`,ans:a,d:1,how:steps([['Tokens in 1,000 jobs',`1,000 × ${s} × ${fmt(t)} = ${v(1000*s*t)}`],['Divide by 10 lakh and multiply by the price',`${v(1000*s*t)} ÷ 10,00,000 × ₹${m} = ${v(inr(a,2),'r')}`]])}});
+ return()=>{no++}}
+LAB.when={name:'When not to use agents',html,run};
+})();
