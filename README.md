@@ -1,5 +1,7 @@
 # Intuitive GenAI
 
+**Open the app: https://ai-santhosh.github.io/intuitive-genai/**
+
 29 lessons in five classes, from "how does an LLM pick the next word" to building an agent with a full harness. Each lesson is a working copy of an app students already know, with a live panel beside it that shows what the model can see.
 
 | Class | Lessons |
@@ -12,7 +14,7 @@
 
 The transformer lesson redraws the original 2017 architecture from "Attention Is All You Need", with every block open to press. In the chat apps a student can edit a sent message, start new chats and go back to old ones.
 
-## Run it
+## Run it on your computer
 
 ```bash
 python3 -m http.server 4204 --directory .
