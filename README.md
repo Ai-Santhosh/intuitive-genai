@@ -39,4 +39,4 @@ A few lessons can also send a student's own message to Gemini with the student's
 - `js/l/<id>.js`, `css/l/<id>.css`: one file per lesson, loaded only when that lesson opens
 - `data/`: recorded answers, the tokenizer's word list and the made-up shop data
 
-Not made by, connected to or endorsed by the apps and companies shown. See `credits.html`.
+Not made by, connected to or endorsed by the apps and companies shown in the lessons. See `credits.html`.
